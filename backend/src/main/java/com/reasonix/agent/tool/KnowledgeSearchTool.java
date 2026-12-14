@@ -40,7 +40,7 @@ public class KnowledgeSearchTool implements AgentTool {
                 .description("基于 PostgreSQL + pgvector 余弦相似度索引检索知识库文档片段，为 Agent 提供精准上下文依据")
                 .category("RAG")
                 .parametersSchema(schema)
-                .exampleInput("{\"query\": \"Reasonix Agent 状态机和 RAG 架构是如何设计的\", \"topK\": 3}")
+                .exampleInput("{\"query\": \"NexusFlow Agent 状态机和 RAG 架构是如何设计的\", \"topK\": 3}")
                 .build();
     }
 

@@ -30,11 +30,11 @@ public class DataSeedService implements ApplicationRunner {
             return;
         }
         modelConfigMapper.insert(ModelProviderConfig.builder()
-                .name("Reasonix 本地演示引擎 (免 Key)")
+                .name("NexusFlow 本地演示引擎 (免 Key)")
                 .provider("DEMO")
-                .baseUrl("local://reasonix-demo")
+                .baseUrl("local://nexusflow-demo")
                 .apiKey("")
-                .chatModel("reasonix-demo-v1")
+                .chatModel("nexusflow-demo-v1")
                 .embeddingModel("local-semantic-1536")
                 .temperature(0.3)
                 .maxTokens(2048)
@@ -94,10 +94,10 @@ public class DataSeedService implements ApplicationRunner {
         }
 
         String archDoc = """
-                # Reasonix Agent Platform 核心架构说明
+                # NexusFlow Agent 核心架构说明
 
                 ## 1. Agent 执行流程与状态机设计
-                Reasonix Agent 采用 Plan-and-Execute 与 ReAct 结合的闭环执行引擎，定义了明确的状态流转：
+                NexusFlow Agent 采用 Plan-and-Execute 与 ReAct 结合的闭环执行引擎，定义了明确的状态流转：
                 IDLE -> PLANNING -> EXECUTING -> OBSERVING -> SYNTHESIZING -> COMPLETED / FAILED。
                 每次执行都会创建一条 agent_executions 主记录，并将规划、知识检索、工具调用、观测与最终回复全链路写入 agent_steps 审计表。
                 引擎通过 maxIterations 参数防止工具调用陷入死循环，保障服务稳定性。
@@ -121,7 +121,7 @@ public class DataSeedService implements ApplicationRunner {
                 """;
 
         String opsDoc = """
-                # Reasonix 平台接口与运维规范
+                # NexusFlow 平台接口与运维规范
 
                 ## 1. 数据库选型与持久化分层
                 平台统一使用 PostgreSQL 16 + pgvector 扩展，同时承担关系型业务数据与高维向量检索存储，降低运维复杂度。
@@ -133,8 +133,8 @@ public class DataSeedService implements ApplicationRunner {
                 - 安全防护：所有模型密钥在接口返回时统一脱敏展示，http_inspect 工具禁止访问 loopback 与内网私网段 IP。
                 """;
 
-        knowledgeBaseService.ingestText("reasonix-architecture.md", "md", 0, archDoc);
-        knowledgeBaseService.ingestText("reasonix-ops-guide.md", "md", 0, opsDoc);
+        knowledgeBaseService.ingestText("nexusflow-architecture.md", "md", 0, archDoc);
+        knowledgeBaseService.ingestText("nexusflow-ops-guide.md", "md", 0, opsDoc);
         log.info("Seeded initial pgvector RAG knowledge base documents.");
     }
 }

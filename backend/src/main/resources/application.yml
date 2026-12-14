@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: reasonix-agent-platform
+    name: nexusflow-agent
   datasource:
     url: jdbc:postgresql://${PG_HOST:127.0.0.1}:${PG_PORT:5432}/${PG_DB:reasonix_agent}
     username: ${PG_USER:postgres}

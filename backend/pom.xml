@@ -14,8 +14,8 @@
     <groupId>com.reasonix</groupId>
     <artifactId>reasonix-agent-backend</artifactId>
     <version>1.0.0</version>
-    <name>Reasonix Agent Platform Backend</name>
-    <description>Spring AI Multi-Model Agent Platform with Plan-Execute Loop, Tool Calling, pgvector RAG, MyBatis &amp; SSE</description>
+    <name>NexusFlow Agent Platform Backend</name>
+    <description>NexusFlow Agent: Spring AI Multi-Model Agent Orchestration Platform with Plan-Execute Loop, Tool Calling, pgvector RAG, MyBatis &amp; SSE</description>
 
     <properties>
         <java.version>21</java.version>

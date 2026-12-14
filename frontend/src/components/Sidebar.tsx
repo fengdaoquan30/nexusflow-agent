@@ -47,7 +47,7 @@ export function Sidebar({
         </div>
         <div>
           <div className="flex items-center gap-1.5">
-            <h1 className="text-base font-bold tracking-tight text-white">Reasonix Agent</h1>
+            <h1 className="text-base font-bold tracking-tight text-white">NexusFlow Agent</h1>
             <Sparkles className="h-3.5 w-3.5 text-cyan-400" />
           </div>
           <p className="text-[11px] text-slate-400">Spring AI · pgvector · SSE</p>

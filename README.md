@@ -1,4 +1,4 @@
-# Reasonix Agent Platform
+# NexusFlow Agent · 企业级智能体编排平台
 
 基于 **Spring Boot 3.4 + Spring AI + PostgreSQL + pgvector + MyBatis + React + SSE** 构建的企业级智能 Agent 应用平台，完整实现 **任务规划（Plan-and-Execute）、状态机循环执行、Tool Calling 外部工具扩展、pgvector RAG 向量知识库检索、多模型动态接入与 SSE 流式交互闭环**。
 
@@ -79,7 +79,7 @@ npm run dev
 ## 目录结构
 
 ```text
-reasonix-agent-platform/
+nexusflow-agent/
 ├── docker-compose.yml              # pgvector/pgvector:pg16 容器编排
 ├── scripts/                        # Windows 本地 PostgreSQL 启停脚本
 ├── backend/

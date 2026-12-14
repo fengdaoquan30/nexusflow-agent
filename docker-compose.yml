@@ -1,7 +1,7 @@
 services:
   postgres:
     image: pgvector/pgvector:pg16
-    container_name: reasonix-postgres-pgvector
+    container_name: nexusflow-postgres-pgvector
     restart: unless-stopped
     environment:
       POSTGRES_DB: reasonix_agent

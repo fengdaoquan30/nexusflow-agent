@@ -57,7 +57,7 @@ public class AgentPlanner {
                                             boolean enableTools) throws Exception {
         ChatClient client = modelRouterService.createChatClient(config);
         String prompt = """
-                你是 Reasonix Agent 任务规划器。请根据用户问题拆解出 2~4 个简洁的执行步骤，仅输出 JSON 数组，不要包含 Markdown 代码块或其它文字。
+                你是 NexusFlow Agent 任务规划器。请根据用户问题拆解出 2~4 个简洁的执行步骤，仅输出 JSON 数组，不要包含 Markdown 代码块或其它文字。
                 每个元素字段：stepNo(整数), goal(步骤描述), actionType(取值: RAG_SEARCH / TOOL_CALL / SYNTHESIZE), toolName(可选: knowledge_search / calculator / datetime_tool / http_inspect), toolArgs(对象或null)。
                 当前能力开关：enableRag=%s, enableTools=%s。
                 用户问题：%s

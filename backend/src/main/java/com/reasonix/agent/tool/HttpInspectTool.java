@@ -79,7 +79,7 @@ public class HttpInspectTool implements AgentTool {
             long start = System.currentTimeMillis();
             HttpRequest request = HttpRequest.newBuilder(uri)
                     .timeout(Duration.ofSeconds(6))
-                    .header("User-Agent", "Reasonix-Agent/1.0")
+                    .header("User-Agent", "NexusFlow-Agent/1.0")
                     .GET()
                     .build();
             HttpResponse<String> resp = httpClient.send(request, HttpResponse.BodyHandlers.ofString());

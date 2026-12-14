@@ -339,7 +339,7 @@ public class AgentLoopOrchestrator {
         ChatClient chatClient = modelRouterService.createChatClient(ctx.getModelConfig());
 
         StringBuilder systemPrompt = new StringBuilder();
-        systemPrompt.append("你是 Reasonix Agent，一个具备任务规划、外部工具调用和 RAG 知识库检索能力的企业级智能体。\n");
+        systemPrompt.append("你是 NexusFlow Agent，一个具备任务规划、外部工具调用和 RAG 知识库检索能力的企业级智能体。\n");
         systemPrompt.append("回答要求：逻辑清晰、使用规范 Markdown；若参考了知识库片段请明确标注出处（如 [文档名 #片段序号]）；若使用了工具结果请直接引用精确结论。\n");
         if (session.getSystemPrompt() != null && !session.getSystemPrompt().isBlank()) {
             systemPrompt.append("\n用户自定义系统提示词：\n").append(session.getSystemPrompt()).append("\n");
@@ -464,7 +464,7 @@ public class AgentLoopOrchestrator {
         } else if (!hasToolObs) {
             answer.append("本次在 `pgvector` 知识库中未检索到直接匹配的文档片段，且未触发特定计算/时间/网页探测工具。\n\n");
             answer.append("您可以尝试：\n");
-            answer.append("1. 询问知识库相关问题，例如：**「Reasonix Agent 的状态机和 RAG 检索流程是如何设计的？」**\n");
+            answer.append("1. 询问知识库相关问题，例如：**「NexusFlow Agent 的状态机和 RAG 检索流程是如何设计的？」**\n");
             answer.append("2. 触发多工具协同，例如：**「帮我计算 (1280 * 0.85) + 320 / 4，并告诉我今天是几号以及7天后的日期」**\n");
             answer.append("3. 在左侧 **知识库管理** 上传自己的 `.md` / `.txt` / `.pdf` 文档，立即进行向量切片与 RAG 问答。\n");
         }
@@ -474,7 +474,7 @@ public class AgentLoopOrchestrator {
             answer.append("\n\n*(多轮对话上下文已联动：当前会话累计 ").append(history.size()).append(" 条历史消息)*");
         }
 
-        answer.append("\n\n---\n*当前运行于 **Reasonix Demo 演示引擎**（所有 pgvector 检索、Tool Calling 与 MyBatis 持久化均为真实执行）；如需接入 DeepSeek / 通义千问 / OpenAI 真实大模型生成，可在左侧「模型配置」填入 API Key 一键切换。*");
+        answer.append("\n\n---\n*当前运行于 **NexusFlow Demo 演示引擎**（所有 pgvector 检索、Tool Calling 与 MyBatis 持久化均为真实执行）；如需接入 DeepSeek / 通义千问 / OpenAI 真实大模型生成，可在左侧「模型配置」填入 API Key 一键切换。*");
 
         String text = answer.toString();
         int step = 8;

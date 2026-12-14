@@ -41,7 +41,7 @@ const DEMO_PROMPTS = [
   {
     title: 'RAG 架构深度问答',
     desc: '触发 pgvector 向量检索 + 引用溯源',
-    query: 'Reasonix Agent 的状态机和 pgvector RAG 检索流程是如何设计的？',
+    query: 'NexusFlow Agent 的状态机和 pgvector RAG 检索流程是如何设计的？',
   },
   {
     title: '多工具协同调用',
@@ -298,7 +298,7 @@ export function ChatWorkspace({
               <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-500 shadow-xl shadow-indigo-500/20">
                 <Sparkles className="h-7 w-7 text-white" />
               </div>
-              <h2 className="text-2xl font-bold tracking-tight text-white">Reasonix Agent 应用平台</h2>
+              <h2 className="text-2xl font-bold tracking-tight text-white">NexusFlow Agent 智能编排平台</h2>
               <p className="mx-auto mt-2 max-w-xl text-sm text-slate-400">
                 基于 Spring Boot + Spring AI + PostgreSQL/pgvector + MyBatis + React SSE 打造，
                 完整可视化展示任务规划、外部工具调用与向量知识检索闭环。
