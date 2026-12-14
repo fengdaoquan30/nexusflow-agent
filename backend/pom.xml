@@ -11,8 +11,8 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.reasonix</groupId>
-    <artifactId>reasonix-agent-backend</artifactId>
+    <groupId>com.nexusflow</groupId>
+    <artifactId>nexusflow-agent-backend</artifactId>
     <version>1.0.0</version>
     <name>NexusFlow Agent Platform Backend</name>
     <description>NexusFlow Agent: Spring AI Multi-Model Agent Orchestration Platform with Plan-Execute Loop, Tool Calling, pgvector RAG, MyBatis &amp; SSE</description>
@@ -22,6 +22,7 @@
         <spring-ai.version>1.0.0</spring-ai.version>
         <mybatis-spring-boot.version>3.0.4</mybatis-spring-boot.version>
         <pdfbox.version>3.0.3</pdfbox.version>
+        <springdoc.version>2.8.6</springdoc.version>
     </properties>
 
     <dependencyManagement>
@@ -74,6 +75,13 @@
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>
             <version>${pdfbox.version}</version>
+        </dependency>
+
+        <!-- OpenAPI 3 / Swagger UI -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.version}</version>
         </dependency>
 
         <!-- Lombok -->

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.reasonix.agent.mapper.KnowledgeDocumentMapper">
+<mapper namespace="com.nexusflow.agent.mapper.KnowledgeDocumentMapper">
 
-    <insert id="insert" parameterType="com.reasonix.agent.domain.entity.KnowledgeDocument"
+    <insert id="insert" parameterType="com.nexusflow.agent.domain.entity.KnowledgeDocument"
             useGeneratedKeys="true" keyProperty="id" keyColumn="id">
         INSERT INTO knowledge_documents (filename, file_type, file_size, chunk_count, status, summary)
         VALUES (#{filename}, #{fileType}, #{fileSize}, #{chunkCount}, #{status}, #{summary})
@@ -22,15 +22,15 @@
         DELETE FROM knowledge_documents WHERE id = #{id}
     </delete>
 
-    <select id="findById" resultType="com.reasonix.agent.domain.entity.KnowledgeDocument">
+    <select id="findById" resultType="com.nexusflow.agent.domain.entity.KnowledgeDocument">
         SELECT * FROM knowledge_documents WHERE id = #{id}
     </select>
 
-    <select id="findByFilename" resultType="com.reasonix.agent.domain.entity.KnowledgeDocument">
+    <select id="findByFilename" resultType="com.nexusflow.agent.domain.entity.KnowledgeDocument">
         SELECT * FROM knowledge_documents WHERE filename = #{filename} LIMIT 1
     </select>
 
-    <select id="findAllOrderByCreatedDesc" resultType="com.reasonix.agent.domain.entity.KnowledgeDocument">
+    <select id="findAllOrderByCreatedDesc" resultType="com.nexusflow.agent.domain.entity.KnowledgeDocument">
         SELECT * FROM knowledge_documents ORDER BY created_at DESC, id DESC
     </select>
 

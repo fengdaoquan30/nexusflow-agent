@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.reasonix.agent.mapper.AgentStepMapper">
+<mapper namespace="com.nexusflow.agent.mapper.AgentStepMapper">
 
-    <insert id="insert" parameterType="com.reasonix.agent.domain.entity.AgentStep"
+    <insert id="insert" parameterType="com.nexusflow.agent.domain.entity.AgentStep"
             useGeneratedKeys="true" keyProperty="id" keyColumn="id">
         INSERT INTO agent_steps
             (execution_id, step_index, step_type, state, title, tool_name, input_payload, output_payload, duration_ms)
@@ -11,7 +11,7 @@
             (#{executionId}, #{stepIndex}, #{stepType}, #{state}, #{title}, #{toolName}, #{inputPayload}, #{outputPayload}, #{durationMs})
     </insert>
 
-    <select id="findByExecutionId" resultType="com.reasonix.agent.domain.entity.AgentStep">
+    <select id="findByExecutionId" resultType="com.nexusflow.agent.domain.entity.AgentStep">
         SELECT * FROM agent_steps
         WHERE execution_id = #{executionId}
         ORDER BY step_index ASC, id ASC

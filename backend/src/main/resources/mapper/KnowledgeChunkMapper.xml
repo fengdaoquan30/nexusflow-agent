@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.reasonix.agent.mapper.KnowledgeChunkMapper">
+<mapper namespace="com.nexusflow.agent.mapper.KnowledgeChunkMapper">
 
-    <insert id="insert" parameterType="com.reasonix.agent.domain.entity.KnowledgeChunk"
+    <insert id="insert" parameterType="com.nexusflow.agent.domain.entity.KnowledgeChunk"
             useGeneratedKeys="true" keyProperty="id" keyColumn="id">
         INSERT INTO knowledge_chunks
             (document_id, chunk_index, content, token_count, metadata_json, embedding)
@@ -11,7 +11,7 @@
             (#{documentId}, #{chunkIndex}, #{content}, #{tokenCount}, #{metadataJson}, CAST(#{embeddingLiteral} AS vector))
     </insert>
 
-    <select id="findByDocumentId" resultType="com.reasonix.agent.domain.entity.KnowledgeChunk">
+    <select id="findByDocumentId" resultType="com.nexusflow.agent.domain.entity.KnowledgeChunk">
         SELECT id, document_id, chunk_index, content, token_count, metadata_json, created_at
         FROM knowledge_chunks
         WHERE document_id = #{documentId}
@@ -22,7 +22,7 @@
         DELETE FROM knowledge_chunks WHERE document_id = #{documentId}
     </delete>
 
-    <select id="searchSimilar" resultType="com.reasonix.agent.domain.dto.RagHit">
+    <select id="searchSimilar" resultType="com.nexusflow.agent.domain.dto.RagHit">
         SELECT
             c.id AS chunk_id,
             c.document_id,

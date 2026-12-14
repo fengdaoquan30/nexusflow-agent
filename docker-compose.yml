@@ -4,19 +4,19 @@ services:
     container_name: nexusflow-postgres-pgvector
     restart: unless-stopped
     environment:
-      POSTGRES_DB: reasonix_agent
+      POSTGRES_DB: nexusflow_agent
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     ports:
       - "5432:5432"
     volumes:
-      - reasonix_pgdata:/var/lib/postgresql/data
+      - nexusflow_pgdata:/var/lib/postgresql/data
       - ./backend/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d reasonix_agent"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d nexusflow_agent"]
       interval: 5s
       timeout: 5s
       retries: 10
 
 volumes:
-  reasonix_pgdata:
+  nexusflow_pgdata:

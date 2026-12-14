@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.reasonix.agent.mapper.ChatSessionMapper">
+<mapper namespace="com.nexusflow.agent.mapper.ChatSessionMapper">
 
-    <insert id="insert" parameterType="com.reasonix.agent.domain.entity.ChatSession"
+    <insert id="insert" parameterType="com.nexusflow.agent.domain.entity.ChatSession"
             useGeneratedKeys="true" keyProperty="id" keyColumn="id">
         INSERT INTO chat_sessions (title, model_config_id, system_prompt)
         VALUES (#{title}, #{modelConfigId}, #{systemPrompt})
@@ -23,11 +23,11 @@
         DELETE FROM chat_sessions WHERE id = #{id}
     </delete>
 
-    <select id="findById" resultType="com.reasonix.agent.domain.entity.ChatSession">
+    <select id="findById" resultType="com.nexusflow.agent.domain.entity.ChatSession">
         SELECT * FROM chat_sessions WHERE id = #{id}
     </select>
 
-    <select id="findAllOrderByUpdatedDesc" resultType="com.reasonix.agent.domain.entity.ChatSession">
+    <select id="findAllOrderByUpdatedDesc" resultType="com.nexusflow.agent.domain.entity.ChatSession">
         SELECT * FROM chat_sessions ORDER BY updated_at DESC, id DESC
     </select>
 
