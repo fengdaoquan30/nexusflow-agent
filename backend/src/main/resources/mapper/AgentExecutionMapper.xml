@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.reasonix.agent.mapper.AgentExecutionMapper">
+
+    <insert id="insert" parameterType="com.reasonix.agent.domain.entity.AgentExecution"
+            useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO agent_executions (session_id, user_query, state, plan_json, model_name, iteration_count, total_duration_ms)
+        VALUES (#{sessionId}, #{userQuery}, #{state}, #{planJson}, #{modelName}, #{iterationCount}, #{totalDurationMs})
+    </insert>
+
+    <update id="updateStateAndPlan">
+        UPDATE agent_executions
+        SET state = #{state},
+            plan_json = COALESCE(#{planJson}, plan_json),
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="completeExecution">
+        UPDATE agent_executions
+        SET state = #{state},
+            iteration_count = #{iterationCount},
+            total_duration_ms = #{totalDurationMs},
+            error_message = #{errorMessage},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <select id="findById" resultType="com.reasonix.agent.domain.entity.AgentExecution">
+        SELECT * FROM agent_executions WHERE id = #{id}
+    </select>
+
+    <select id="findBySessionId" resultType="com.reasonix.agent.domain.entity.AgentExecution">
+        SELECT * FROM agent_executions WHERE session_id = #{sessionId} ORDER BY id DESC
+    </select>
+
+</mapper>

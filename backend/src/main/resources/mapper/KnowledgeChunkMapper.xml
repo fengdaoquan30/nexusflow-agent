@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.reasonix.agent.mapper.KnowledgeChunkMapper">
+
+    <insert id="insert" parameterType="com.reasonix.agent.domain.entity.KnowledgeChunk"
+            useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO knowledge_chunks
+            (document_id, chunk_index, content, token_count, metadata_json, embedding)
+        VALUES
+            (#{documentId}, #{chunkIndex}, #{content}, #{tokenCount}, #{metadataJson}, CAST(#{embeddingLiteral} AS vector))
+    </insert>
+
+    <select id="findByDocumentId" resultType="com.reasonix.agent.domain.entity.KnowledgeChunk">
+        SELECT id, document_id, chunk_index, content, token_count, metadata_json, created_at
+        FROM knowledge_chunks
+        WHERE document_id = #{documentId}
+        ORDER BY chunk_index ASC
+    </select>
+
+    <delete id="deleteByDocumentId">
+        DELETE FROM knowledge_chunks WHERE document_id = #{documentId}
+    </delete>
+
+    <select id="searchSimilar" resultType="com.reasonix.agent.domain.dto.RagHit">
+        SELECT
+            c.id AS chunk_id,
+            c.document_id,
+            d.filename,
+            c.chunk_index,
+            c.content,
+            ROUND(CAST(1 - (c.embedding &lt;=&gt; CAST(#{queryVector} AS vector)) AS numeric), 4) AS similarity
+        FROM knowledge_chunks c
+        INNER JOIN knowledge_documents d ON c.document_id = d.id
+        WHERE d.status = 'INDEXED'
+          AND (1 - (c.embedding &lt;=&gt; CAST(#{queryVector} AS vector))) &gt;= #{minSimilarity}
+        ORDER BY c.embedding &lt;=&gt; CAST(#{queryVector} AS vector) ASC
+        LIMIT #{topK}
+    </select>
+
+</mapper>

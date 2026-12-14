@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.reasonix.agent.mapper.ModelProviderConfigMapper">
+
+    <insert id="insert" parameterType="com.reasonix.agent.domain.entity.ModelProviderConfig"
+            useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO model_provider_configs
+            (name, provider, base_url, api_key, chat_model, embedding_model, temperature, max_tokens, is_default, demo_mode, enabled)
+        VALUES
+            (#{name}, #{provider}, #{baseUrl}, #{apiKey}, #{chatModel}, #{embeddingModel}, #{temperature}, #{maxTokens}, #{isDefault}, #{demoMode}, #{enabled})
+    </insert>
+
+    <update id="update" parameterType="com.reasonix.agent.domain.entity.ModelProviderConfig">
+        UPDATE model_provider_configs
+        SET name = #{name},
+            provider = #{provider},
+            base_url = #{baseUrl},
+            api_key = #{apiKey},
+            chat_model = #{chatModel},
+            embedding_model = #{embeddingModel},
+            temperature = #{temperature},
+            max_tokens = #{maxTokens},
+            is_default = #{isDefault},
+            demo_mode = #{demoMode},
+            enabled = #{enabled},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM model_provider_configs WHERE id = #{id}
+    </delete>
+
+    <select id="findById" resultType="com.reasonix.agent.domain.entity.ModelProviderConfig">
+        SELECT * FROM model_provider_configs WHERE id = #{id}
+    </select>
+
+    <select id="findByName" resultType="com.reasonix.agent.domain.entity.ModelProviderConfig">
+        SELECT * FROM model_provider_configs WHERE name = #{name} LIMIT 1
+    </select>
+
+    <select id="findDefault" resultType="com.reasonix.agent.domain.entity.ModelProviderConfig">
+        SELECT * FROM model_provider_configs
+        WHERE enabled = TRUE
+        ORDER BY is_default DESC, id ASC
+        LIMIT 1
+    </select>
+
+    <select id="findAll" resultType="com.reasonix.agent.domain.entity.ModelProviderConfig">
+        SELECT * FROM model_provider_configs ORDER BY is_default DESC, id ASC
+    </select>
+
+    <update id="clearDefault">
+        UPDATE model_provider_configs SET is_default = FALSE, updated_at = CURRENT_TIMESTAMP
+    </update>
+
+    <update id="setDefault">
+        UPDATE model_provider_configs SET is_default = TRUE, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+</mapper>
