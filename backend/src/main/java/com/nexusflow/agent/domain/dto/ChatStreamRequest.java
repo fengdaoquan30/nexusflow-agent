@@ -14,4 +14,8 @@ public class ChatStreamRequest {
     private Boolean enableRag = true;
     private Boolean enableTools = true;
     private Integer topK = 4;
+    /**
+     * RAG 检索模式：HYBRID（混合+RRF）| VECTOR（纯向量）| KEYWORD（纯关键词）
+     */
+    private String searchMode = "HYBRID";
 }

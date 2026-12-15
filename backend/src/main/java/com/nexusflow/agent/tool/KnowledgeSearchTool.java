@@ -2,6 +2,7 @@ package com.nexusflow.agent.tool;
 
 import com.nexusflow.agent.domain.dto.RagHit;
 import com.nexusflow.agent.domain.dto.ToolDescriptor;
+import com.nexusflow.agent.domain.enums.SearchMode;
 import com.nexusflow.agent.rag.KnowledgeBaseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -30,17 +31,18 @@ public class KnowledgeSearchTool implements AgentTool {
         schema.put("type", "object");
         schema.put("properties", Map.of(
                 "query", Map.of("type", "string", "description", "需要在向量知识库中检索的问题或关键词"),
-                "topK", Map.of("type", "integer", "description", "返回最相关的切片数量，默认 4")
+                "topK", Map.of("type", "integer", "description", "返回最相关的切片数量，默认 4"),
+                "searchMode", Map.of("type", "string", "description", "检索模式：HYBRID（默认混合+RRF）/ VECTOR / KEYWORD")
         ));
         schema.put("required", new String[]{"query"});
 
         return ToolDescriptor.builder()
                 .name(getName())
-                .displayName("pgvector 知识库检索")
-                .description("基于 PostgreSQL + pgvector 余弦相似度索引检索知识库文档片段，为 Agent 提供精准上下文依据")
+                .displayName("Hybrid RAG 知识库检索")
+                .description("支持 pgvector 语义向量 + 关键词双路混合检索（RRF 重排），为 Agent 提供高召回率上下文依据")
                 .category("RAG")
                 .parametersSchema(schema)
-                .exampleInput("{\"query\": \"NexusFlow Agent 状态机和 RAG 架构是如何设计的\", \"topK\": 3}")
+                .exampleInput("{\"query\": \"NexusFlow Agent 状态机和 HNSW 索引是如何设计的\", \"topK\": 3, \"searchMode\": \"HYBRID\"}")
                 .build();
     }
 
@@ -60,17 +62,21 @@ public class KnowledgeSearchTool implements AgentTool {
             }
         }
 
-        List<RagHit> hits = knowledgeBaseService.search(query, topK, 0.08);
+        SearchMode mode = arguments.get("searchMode") != null
+                ? SearchMode.fromString(String.valueOf(arguments.get("searchMode")))
+                : SearchMode.HYBRID;
+
+        List<RagHit> hits = knowledgeBaseService.search(query, topK, 0.08, mode);
         if (hits.isEmpty()) {
-            return "未在 pgvector 知识库中检索到与「" + query + "」高度相关的片段。";
+            return "未在知识库中检索到与「" + query + "」高度相关的片段（模式: " + mode + "）。";
         }
 
         StringBuilder sb = new StringBuilder();
-        sb.append("共命中 ").append(hits.size()).append(" 条知识片段：\n");
+        sb.append("共命中 ").append(hits.size()).append(" 条知识片段（检索模式: ").append(mode).append("）：\n");
         for (int i = 0; i < hits.size(); i++) {
             RagHit h = hits.get(i);
-            sb.append(String.format("[%d] 来源: %s (片段#%d, 余弦相似度 %.2f%%)\n%s\n\n",
-                    i + 1, h.getFilename(), h.getChunkIndex() + 1, h.getSimilarity() * 100, h.getContent()));
+            sb.append(String.format("[%d] 来源: %s (片段#%d, 命中方式: %s, 综合分 %.2f%%)\n%s\n\n",
+                    i + 1, h.getFilename(), h.getChunkIndex() + 1, h.getMatchSource(), h.getSimilarity() * 100, h.getContent()));
         }
         return sb.toString().trim();
     }

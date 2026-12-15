@@ -10,7 +10,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { api } from '../api/client';
-import type { KnowledgeChunk, KnowledgeDocument, RagHit } from '../types/agent';
+import type { KnowledgeChunk, KnowledgeDocument, RagHit, SearchMode } from '../types/agent';
 
 export function KnowledgePanel() {
   const [docs, setDocs] = useState<KnowledgeDocument[]>([]);
@@ -25,8 +25,9 @@ export function KnowledgePanel() {
   const [noteTitle, setNoteTitle] = useState('custom-note.md');
   const [noteContent, setNoteContent] = useState('');
 
-  // pgvector search playground
-  const [searchQuery, setSearchQuery] = useState('Agent 状态机和 pgvector 向量检索是如何实现的？');
+  // pgvector + Hybrid RRF search playground
+  const [searchQuery, setSearchQuery] = useState('Agent 状态机和 HNSW 向量索引是如何实现的？');
+  const [searchMode, setSearchMode] = useState<SearchMode>('HYBRID');
   const [searchHits, setSearchHits] = useState<RagHit[]>([]);
   const [searching, setSearching] = useState(false);
 
@@ -107,12 +108,13 @@ export function KnowledgePanel() {
     }
   };
 
-  const handleVectorSearch = async () => {
+  const handleVectorSearch = async (overrideMode?: SearchMode) => {
     if (!searchQuery.trim()) return;
+    const mode = overrideMode ?? searchMode;
     setSearching(true);
     setError(null);
     try {
-      const hits = await api.searchKnowledge(searchQuery.trim(), 4, 0.05);
+      const hits = await api.searchKnowledge(searchQuery.trim(), 4, 0.05, mode);
       setSearchHits(hits);
     } catch (err) {
       setError(err instanceof Error ? err.message : '检索失败');
@@ -281,23 +283,53 @@ export function KnowledgePanel() {
           </div>
         </div>
 
-        {/* Right: pgvector Cosine Similarity Search Playground */}
+        {/* Right: Hybrid RRF / Vector / Keyword Search Playground */}
         <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/50 lg:col-span-4">
-          <div className="flex items-center gap-2 border-b border-slate-800/80 px-4 py-3">
-            <Search className="h-4 w-4 text-emerald-400" />
-            <span className="text-xs font-semibold text-slate-300">pgvector 实时检索测试 (&lt;=&gt;)</span>
+          <div className="flex items-center justify-between border-b border-slate-800/80 px-4 py-3">
+            <div className="flex items-center gap-2">
+              <Search className="h-4 w-4 text-emerald-400" />
+              <span className="text-xs font-semibold text-slate-300">Hybrid RAG 实时对比检索</span>
+            </div>
+            <span className="font-mono text-[10px] text-slate-500">RRF k=60</span>
           </div>
-          <div className="border-b border-slate-800/70 p-3">
+          <div className="space-y-2.5 border-b border-slate-800/70 p-3">
+            {/* 3-Mode Switcher */}
+            <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-950 p-1 text-[11px]">
+              {(
+                [
+                  { id: 'HYBRID', label: '混合 RRF' },
+                  { id: 'VECTOR', label: '纯向量' },
+                  { id: 'KEYWORD', label: '纯关键词' },
+                ] as { id: SearchMode; label: string }[]
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  onClick={() => {
+                    setSearchMode(m.id);
+                    if (searchHits.length > 0) {
+                      handleVectorSearch(m.id);
+                    }
+                  }}
+                  className={`rounded-lg py-1 font-medium transition ${
+                    searchMode === m.id
+                      ? 'bg-emerald-600 text-white shadow'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
             <div className="flex gap-2">
               <input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleVectorSearch()}
-                placeholder="输入检索问题测试余弦相似度..."
+                placeholder="输入问题或专有名词（如 HNSW / SSRF）..."
                 className="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 outline-none focus:border-emerald-500"
               />
               <button
-                onClick={handleVectorSearch}
+                onClick={() => handleVectorSearch()}
                 disabled={searching}
                 className="flex shrink-0 items-center gap-1 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-emerald-500 disabled:opacity-50"
               >
@@ -309,25 +341,59 @@ export function KnowledgePanel() {
           <div className="flex-1 space-y-2.5 overflow-y-auto p-3">
             {searchHits.length === 0 ? (
               <div className="py-12 text-center text-xs text-slate-500">
-                点击「检索」调用 PostgreSQL pgvector HNSW 索引返回 Top-K 命中结果
+                点击「检索」可自由切换「混合 RRF / 纯向量 / 纯关键词」，实时观察双路召回与重排得分
               </div>
             ) : (
-              searchHits.map((hit, idx) => (
-                <div
-                  key={`${hit.chunkId}-${idx}`}
-                  className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-3 text-xs"
-                >
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <span className="font-medium text-emerald-300">
-                      #{idx + 1} {hit.filename} · 片段 {hit.chunkIndex + 1}
-                    </span>
-                    <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 font-mono text-[11px] text-emerald-300">
-                      {(hit.similarity * 100).toFixed(1)}%
-                    </span>
+              searchHits.map((hit, idx) => {
+                const badgeStyle =
+                  hit.matchSource === 'BOTH'
+                    ? 'bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-500/40'
+                    : hit.matchSource === 'KEYWORD'
+                    ? 'bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/40'
+                    : 'bg-indigo-500/20 text-indigo-300 ring-1 ring-indigo-500/40';
+                const badgeText =
+                  hit.matchSource === 'BOTH'
+                    ? '双路共振 BOTH'
+                    : hit.matchSource === 'KEYWORD'
+                    ? '关键词 KEYWORD'
+                    : '语义 VECTOR';
+                return (
+                  <div
+                    key={`${hit.chunkId}-${idx}`}
+                    className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-3 text-xs"
+                  >
+                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                      <span className="truncate font-medium text-emerald-300">
+                        #{idx + 1} {hit.filename} · 片段 {hit.chunkIndex + 1}
+                      </span>
+                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${badgeStyle}`}>
+                        {badgeText}
+                      </span>
+                    </div>
+                    <div className="mb-2 flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+                      <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-emerald-300">
+                        综合 {(hit.similarity * 100).toFixed(1)}%
+                      </span>
+                      {hit.vectorScore != null && (
+                        <span className="rounded bg-indigo-500/15 px-1.5 py-0.5 text-indigo-300">
+                          向量 {(hit.vectorScore * 100).toFixed(1)}%
+                        </span>
+                      )}
+                      {hit.keywordScore != null && (
+                        <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-300">
+                          关键词 {(hit.keywordScore * 100).toFixed(1)}%
+                        </span>
+                      )}
+                      {hit.rrfScore != null && (
+                        <span className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-300">
+                          RRF {hit.rrfScore.toFixed(4)}
+                        </span>
+                      )}
+                    </div>
+                    <p className="whitespace-pre-wrap leading-relaxed text-slate-300">{hit.content}</p>
                   </div>
-                  <p className="whitespace-pre-wrap leading-relaxed text-slate-300">{hit.content}</p>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>

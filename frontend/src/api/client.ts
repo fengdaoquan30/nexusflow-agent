@@ -9,6 +9,7 @@ import type {
   KnowledgeDocument,
   ModelProviderConfig,
   RagHit,
+  SearchMode,
   ToolDescriptor,
 } from '../types/agent';
 
@@ -70,10 +71,10 @@ export const api = {
     requestJson<KnowledgeChunk[]>(`/knowledge/documents/${docId}/chunks`),
   deleteDocument: (docId: number) =>
     requestJson<void>(`/knowledge/documents/${docId}`, { method: 'DELETE' }),
-  searchKnowledge: (query: string, topK = 4, minSimilarity = 0.08) =>
+  searchKnowledge: (query: string, topK = 4, minSimilarity = 0.08, searchMode: SearchMode = 'HYBRID') =>
     requestJson<RagHit[]>('/knowledge/search', {
       method: 'POST',
-      body: JSON.stringify({ query, topK, minSimilarity }),
+      body: JSON.stringify({ query, topK, minSimilarity, searchMode }),
     }),
 
   // Tool Calling
@@ -113,6 +114,7 @@ export const api = {
       enableRag: boolean;
       enableTools: boolean;
       topK: number;
+      searchMode?: SearchMode;
     },
     onEvent: (event: AgentEvent) => void,
     signal?: AbortSignal

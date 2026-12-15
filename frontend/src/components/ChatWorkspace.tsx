@@ -26,6 +26,7 @@ import type {
   LiveTraceState,
   ModelProviderConfig,
   RagHit,
+  SearchMode,
 } from '../types/agent';
 
 interface ChatWorkspaceProps {
@@ -76,6 +77,7 @@ export function ChatWorkspace({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [enableRag, setEnableRag] = useState(true);
+  const [searchMode, setSearchMode] = useState<SearchMode>('HYBRID');
   const [enableTools, setEnableTools] = useState(true);
   const [streaming, setStreaming] = useState(false);
   const [streamingText, setStreamingText] = useState('');
@@ -166,6 +168,7 @@ export function ChatWorkspace({
           enableRag,
           enableTools,
           topK: 4,
+          searchMode,
         },
         (evt: AgentEvent) => {
           if (evt.type === 'session' && evt.sessionId) {
@@ -268,8 +271,21 @@ export function ChatWorkspace({
             }`}
           >
             <Database className="h-3.5 w-3.5" />
-            RAG 检索 {enableRag ? 'ON' : 'OFF'}
+            RAG {enableRag ? 'ON' : 'OFF'}
           </button>
+
+          {enableRag && (
+            <select
+              value={searchMode}
+              onChange={(e) => setSearchMode(e.target.value as SearchMode)}
+              title="选择 RAG 检索策略"
+              className="rounded-xl border border-cyan-500/30 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-cyan-200 outline-none focus:border-cyan-400"
+            >
+              <option value="HYBRID">混合检索 (RRF)</option>
+              <option value="VECTOR">纯向量 (pgvector)</option>
+              <option value="KEYWORD">纯关键词</option>
+            </select>
+          )}
 
           <button
             onClick={() => setEnableTools((v) => !v)}
@@ -466,7 +482,7 @@ export function ChatWorkspace({
                       {liveTrace.ragHits.length > 0 && (
                         <div>
                           <div className="mb-1.5 font-semibold text-cyan-300">
-                            2. pgvector 知识库命中 ({liveTrace.ragHits.length} 条)
+                            2. RAG 知识库命中 ({liveTrace.ragHits.length} 条 · {searchMode})
                           </div>
                           <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                             {liveTrace.ragHits.map((h) => (
@@ -474,11 +490,18 @@ export function ChatWorkspace({
                                 key={h.chunkId}
                                 className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-2.5 text-[11px]"
                               >
-                                <div className="flex items-center justify-between text-cyan-300">
+                                <div className="flex items-center justify-between gap-1 text-cyan-300">
                                   <span className="truncate font-medium">
                                     {h.filename} #{h.chunkIndex + 1}
                                   </span>
-                                  <span className="font-mono">{(h.similarity * 100).toFixed(1)}%</span>
+                                  <div className="flex shrink-0 items-center gap-1 font-mono">
+                                    {h.matchSource && (
+                                      <span className="rounded bg-cyan-500/20 px-1 text-[10px]">
+                                        {h.matchSource}
+                                      </span>
+                                    )}
+                                    <span>{(h.similarity * 100).toFixed(1)}%</span>
+                                  </div>
                                 </div>
                                 <p className="mt-1 line-clamp-2 text-slate-400">{h.content}</p>
                               </div>

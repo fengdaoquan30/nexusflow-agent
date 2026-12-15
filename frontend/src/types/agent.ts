@@ -31,6 +31,8 @@ export interface AgentPlanStep {
   toolArgs?: Record<string, unknown>;
 }
 
+export type SearchMode = 'HYBRID' | 'VECTOR' | 'KEYWORD';
+
 export interface RagHit {
   chunkId: number;
   documentId: number;
@@ -38,6 +40,10 @@ export interface RagHit {
   chunkIndex: number;
   content: string;
   similarity: number;
+  vectorScore?: number;
+  keywordScore?: number;
+  rrfScore?: number;
+  matchSource?: 'BOTH' | 'VECTOR' | 'KEYWORD' | string;
 }
 
 export interface AgentStepRecord {

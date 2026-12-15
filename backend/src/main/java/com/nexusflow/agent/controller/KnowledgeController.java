@@ -5,6 +5,7 @@ import com.nexusflow.agent.domain.dto.RagHit;
 import com.nexusflow.agent.domain.dto.RagSearchRequest;
 import com.nexusflow.agent.domain.entity.KnowledgeChunk;
 import com.nexusflow.agent.domain.entity.KnowledgeDocument;
+import com.nexusflow.agent.domain.enums.SearchMode;
 import com.nexusflow.agent.rag.KnowledgeBaseService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -70,10 +71,13 @@ public class KnowledgeController {
         return ApiResponse.ok("文档已删除", null);
     }
 
-    @Operation(summary = "执行 pgvector 余弦相似度检索 (<=>)")
+    @Operation(summary = "执行知识库检索（支持 HYBRID 混合 RRF / VECTOR 纯向量 / KEYWORD 纯关键词）")
     @PostMapping("/search")
     public ApiResponse<List<RagHit>> search(@Valid @RequestBody RagSearchRequest request) {
         return ApiResponse.ok(knowledgeBaseService.search(
-                request.getQuery(), request.getTopK(), request.getMinSimilarity()));
+                request.getQuery(),
+                request.getTopK(),
+                request.getMinSimilarity(),
+                SearchMode.fromString(request.getSearchMode())));
     }
 }

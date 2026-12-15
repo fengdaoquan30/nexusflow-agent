@@ -38,4 +38,28 @@
         LIMIT #{topK}
     </select>
 
+    <select id="searchByKeywords" resultType="com.nexusflow.agent.domain.dto.RagHit">
+        SELECT
+            c.id AS chunk_id,
+            c.document_id,
+            d.filename,
+            c.chunk_index,
+            c.content,
+            ROUND(CAST((
+                <foreach collection="terms" item="term" separator=" + ">
+                    CASE WHEN c.content ILIKE CONCAT('%', #{term}, '%') THEN 1.0 ELSE 0.0 END
+                </foreach>
+            ) / #{termCount} AS numeric), 4) AS similarity
+        FROM knowledge_chunks c
+        INNER JOIN knowledge_documents d ON c.document_id = d.id
+        WHERE d.status = 'INDEXED'
+          AND (
+            <foreach collection="terms" item="term" separator=" OR ">
+                c.content ILIKE CONCAT('%', #{term}, '%')
+            </foreach>
+          )
+        ORDER BY similarity DESC, c.id ASC
+        LIMIT #{topK}
+    </select>
+
 </mapper>

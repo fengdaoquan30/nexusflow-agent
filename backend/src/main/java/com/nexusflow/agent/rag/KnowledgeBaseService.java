@@ -5,6 +5,7 @@ import com.nexusflow.agent.config.NexusFlowProperties;
 import com.nexusflow.agent.domain.dto.RagHit;
 import com.nexusflow.agent.domain.entity.KnowledgeChunk;
 import com.nexusflow.agent.domain.entity.KnowledgeDocument;
+import com.nexusflow.agent.domain.enums.SearchMode;
 import com.nexusflow.agent.llm.EmbeddingService;
 import com.nexusflow.agent.mapper.KnowledgeChunkMapper;
 import com.nexusflow.agent.mapper.KnowledgeDocumentMapper;
@@ -29,6 +30,8 @@ public class KnowledgeBaseService {
     private final DocumentParser documentParser;
     private final TextChunker textChunker;
     private final EmbeddingService embeddingService;
+    private final QueryTokenizer queryTokenizer;
+    private final RrfRanker rrfRanker;
     private final NexusFlowProperties properties;
     private final ObjectMapper objectMapper;
 
@@ -91,13 +94,60 @@ public class KnowledgeBaseService {
         return documentMapper.findById(doc.getId());
     }
 
+    /**
+     * 默认使用 HYBRID 混合检索（pgvector 语义 + 关键词召回 + RRF 融合排序）
+     */
     public List<RagHit> search(String query, Integer topK, Double minSimilarity) {
+        return search(query, topK, minSimilarity, SearchMode.HYBRID);
+    }
+
+    public List<RagHit> search(String query, Integer topK, Double minSimilarity, SearchMode mode) {
         int k = (topK != null && topK > 0) ? Math.min(topK, 20) : properties.getAgent().getDefaultTopK();
         double threshold = (minSimilarity != null) ? minSimilarity : properties.getAgent().getMinSimilarity();
+        SearchMode effectiveMode = mode != null ? mode : SearchMode.HYBRID;
 
+        return switch (effectiveMode) {
+            case VECTOR -> searchVectorOnly(query, k, threshold);
+            case KEYWORD -> searchKeywordOnly(query, k);
+            case HYBRID -> searchHybridRrf(query, k, threshold);
+        };
+    }
+
+    private List<RagHit> searchVectorOnly(String query, int topK, double minSimilarity) {
         float[] queryVec = embeddingService.embed(query);
         String literal = embeddingService.toVectorLiteral(queryVec);
-        return chunkMapper.searchSimilar(literal, k, threshold);
+        List<RagHit> hits = chunkMapper.searchSimilar(literal, topK, minSimilarity);
+        hits.forEach(h -> {
+            h.setVectorScore(h.getSimilarity());
+            h.setMatchSource("VECTOR");
+        });
+        return hits;
+    }
+
+    private List<RagHit> searchKeywordOnly(String query, int topK) {
+        List<String> terms = queryTokenizer.extractTerms(query);
+        if (terms.isEmpty()) {
+            return List.of();
+        }
+        List<RagHit> hits = chunkMapper.searchByKeywords(terms, terms.size(), topK);
+        hits.forEach(h -> {
+            h.setKeywordScore(h.getSimilarity());
+            h.setMatchSource("KEYWORD");
+        });
+        return hits;
+    }
+
+    /**
+     * 双路宽召回 + RRF 倒数排名融合重排
+     */
+    private List<RagHit> searchHybridRrf(String query, int topK, double minSimilarity) {
+        int candidateK = Math.max(topK * 3, 12);
+        List<RagHit> vectorCandidates = searchVectorOnly(query, candidateK, Math.min(minSimilarity, 0.05));
+        List<RagHit> keywordCandidates = searchKeywordOnly(query, candidateK);
+        List<RagHit> fused = rrfRanker.fuse(vectorCandidates, keywordCandidates, topK);
+        log.debug("Hybrid RAG search [{}]: vector={}, keyword={}, fusedTopK={}",
+                query, vectorCandidates.size(), keywordCandidates.size(), fused.size());
+        return fused;
     }
 
     public List<KnowledgeDocument> listDocuments() {

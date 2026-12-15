@@ -3,6 +3,7 @@ package com.nexusflow.agent.engine;
 import com.nexusflow.agent.domain.dto.RagHit;
 import com.nexusflow.agent.domain.entity.ModelProviderConfig;
 import com.nexusflow.agent.domain.enums.AgentState;
+import com.nexusflow.agent.domain.enums.SearchMode;
 import lombok.Data;
 
 import java.util.ArrayList;
@@ -18,6 +19,7 @@ public class AgentContext {
     private final boolean enableRag;
     private final boolean enableTools;
     private final int topK;
+    private final SearchMode searchMode;
     private final int maxIterations;
     private final long startTimeMs;
 
@@ -35,6 +37,7 @@ public class AgentContext {
                         boolean enableRag,
                         boolean enableTools,
                         int topK,
+                        SearchMode searchMode,
                         int maxIterations) {
         this.sessionId = sessionId;
         this.executionId = executionId;
@@ -43,6 +46,7 @@ public class AgentContext {
         this.enableRag = enableRag;
         this.enableTools = enableTools;
         this.topK = topK;
+        this.searchMode = searchMode != null ? searchMode : SearchMode.HYBRID;
         this.maxIterations = maxIterations;
         this.startTimeMs = System.currentTimeMillis();
     }

@@ -12,6 +12,7 @@ import com.nexusflow.agent.domain.entity.ChatSession;
 import com.nexusflow.agent.domain.entity.ModelProviderConfig;
 import com.nexusflow.agent.domain.enums.AgentState;
 import com.nexusflow.agent.domain.enums.MessageRole;
+import com.nexusflow.agent.domain.enums.SearchMode;
 import com.nexusflow.agent.domain.enums.StepType;
 import com.nexusflow.agent.llm.ModelRouterService;
 import com.nexusflow.agent.mapper.AgentExecutionMapper;
@@ -102,6 +103,7 @@ public class AgentLoopOrchestrator {
                     Boolean.TRUE.equals(request.getEnableRag()),
                     Boolean.TRUE.equals(request.getEnableTools()),
                     request.getTopK() != null ? request.getTopK() : properties.getAgent().getDefaultTopK(),
+                    SearchMode.fromString(request.getSearchMode()),
                     properties.getAgent().getMaxIterations()
             );
 
@@ -253,16 +255,23 @@ public class AgentLoopOrchestrator {
                 ? String.valueOf(step.getToolArgs().get("query"))
                 : ctx.getUserQuery();
 
-        List<RagHit> hits = knowledgeBaseService.search(query, ctx.getTopK(), properties.getAgent().getMinSimilarity());
+        List<RagHit> hits = knowledgeBaseService.search(
+                query, ctx.getTopK(), properties.getAgent().getMinSimilarity(), ctx.getSearchMode());
         ctx.setRagHits(hits);
         long elapsed = System.currentTimeMillis() - start;
 
+        long bothCount = hits.stream().filter(h -> "BOTH".equals(h.getMatchSource())).count();
         String summary = hits.isEmpty()
-                ? "未命中达到相似度阈值的知识片段"
-                : "命中 " + hits.size() + " 条 pgvector 向量片段，最高余弦相似度 " + String.format("%.1f%%", hits.get(0).getSimilarity() * 100);
+                ? "未命中达到阈值的知识片段（模式: " + ctx.getSearchMode() + "）"
+                : String.format("[%s] 命中 %d 条片段（双路共振 %d 条，最高综合分 %.1f%%）",
+                ctx.getSearchMode(), hits.size(), bothCount, hits.get(0).getSimilarity() * 100);
 
         int idx = persistStep(ctx, StepType.RAG_SEARCH, step.getGoal(), "knowledge_search",
-                objectMapper.writeValueAsString(Map.of("query", query, "topK", ctx.getTopK())),
+                objectMapper.writeValueAsString(Map.of(
+                        "query", query,
+                        "topK", ctx.getTopK(),
+                        "searchMode", ctx.getSearchMode().name()
+                )),
                 objectMapper.writeValueAsString(hits), elapsed);
 
         publisher.publish(AgentEvent.builder()
